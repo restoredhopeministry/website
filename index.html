@@ -259,6 +259,10 @@
   /* Stories */
   .story { padding: 12px; }
   .thumb { position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 16/9; padding: 0; overflow: hidden; border-radius: 10px; background: radial-gradient(circle at 50% 35%, #3a2a2a, #121214 75%) center / cover; border: 1px solid var(--line); cursor: pointer; }
+  .story-preview { text-decoration: none; }
+  .story-preview img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .story-preview::before { z-index: 1; }
+  .story-preview svg { z-index: 2; }
   .thumb::before { content: ""; position: absolute; inset: 0; background: rgba(0,0,0,.28); }
   .thumb svg { position: relative; width: 58px; height: 58px; padding: 14px; border-radius: 50%; background: var(--accent); }
   .player { aspect-ratio: 16/9; border-radius: 10px; overflow: hidden; }
@@ -1421,6 +1425,37 @@ function loadStories() {
     .catch(() => { storyState = "error"; })
     .finally(() => { if ($("v-stories").classList.contains("on")) renderStories(storyTag); });
 }
+const publisherPreviews = {
+  "https://www.iamsecond.com/film/victoria-childress/": "https://www.iamsecond.com/wp-content/uploads/2022/09/Victoria-Childress-L.jpg",
+  "https://www.iamsecond.com/film/brian-welch-second-edition/": "https://www.iamsecond.com/wp-content/uploads/2022/12/ias_SecondEdition-BrianWelch-Thumbnail-L-1024x600.jpg",
+  "https://www.iamsecond.com/film/granger-and-amber-smith/": "https://www.iamsecond.com/wp-content/uploads/2022/09/GrangerAmber-Smith-L.jpg",
+  "https://www.iamsecond.com/film/monica-zuniga-bailey/": "https://www.iamsecond.com/wp-content/uploads/2022/09/Monica-Bailey-L.jpg",
+  "https://www.iamsecond.com/film/clint-gresham/": "https://www.iamsecond.com/wp-content/uploads/2022/09/Clint-Gresham-L.jpg",
+  "https://www.iamsecond.com/film/jason-castro-2/": "https://www.iamsecond.com/wp-content/uploads/2022/09/Jason-Castro-L-V2.jpg",
+  "https://www.iamsecond.com/film/tim-timmons/": "https://www.iamsecond.com/wp-content/uploads/2026/02/IAS-26-3211-Tim-Timmons-WCF-Thumbnail-L.webp",
+  "https://cbn.com/video/shows/700-club-interactive-april-28th-2026": "https://cbn.com/sites/default/files/brightcove/videos/images/thumbnails/2026/04/_v1_static_734546207001_4ed9a87e-20b9-4231-80ec-d7ea239574f3_cd837e59-6f7a-4828-a58c-c00d76a2d5fb_1920x1080_match_image.jpg",
+  "https://www.iamsecond.com/film/thunderstorm/": "https://www.iamsecond.com/wp-content/uploads/2026/03/IAS-26-3189-Thunderstorm-Artis-WCF-Thumbnail-L-1024x600.jpg",
+  "https://www.iamsecond.com/film/lynsi-snyder/": "https://www.iamsecond.com/wp-content/uploads/2022/09/Lynsi-Snyder-L.jpg",
+  "https://www.iamsecond.com/film/jarrett-stephens/": "https://www.iamsecond.com/wp-content/uploads/2022/09/Jarrett-Stephens-L.jpg",
+  "https://www.iamsecond.com/film/julie-thomas/": "https://www.iamsecond.com/wp-content/uploads/2022/09/Julie-Thomas-L.jpg",
+  "https://www.iamsecond.com/film/nate-larkin/": "https://www.iamsecond.com/wp-content/uploads/2022/09/Nate-Larkin-L.jpg",
+  "https://www.iamsecond.com/film/nathan-schroer/": "https://www.iamsecond.com/wp-content/uploads/2020/02/Nathan-Schroer-L-1024x600.jpg",
+  "https://www.iamsecond.com/film/ben-peterson/": "https://www.iamsecond.com/wp-content/uploads/2022/09/Ben-Peterson-L.jpg",
+  "https://www.iamsecond.com/film/darrin-ray/": "https://www.iamsecond.com/wp-content/uploads/2020/06/ias_FilmThumbnail_DarrinRay.png",
+  "https://www.iamsecond.com/film/joshua-broome/": "https://www.iamsecond.com/wp-content/uploads/2023/04/65-ias_2147_Joshua-Broome-WCF-Thumbnail-L_web.jpg",
+  "https://www.iamsecond.com/film/charlotte-smith/": "https://www.iamsecond.com/wp-content/uploads/2024/02/ias_2263_CharlotteSmithWCF_Thumbnail-L-WEB-1024x600.jpg",
+  "https://www.iamsecond.com/film/david-mckenna/": "https://www.iamsecond.com/wp-content/uploads/2022/09/David-Mckenna-L.jpg",
+  "https://www.iamsecond.com/film/anne-wilson/": "https://www.iamsecond.com/wp-content/uploads/2025/10/1211770832159955.jN5I7UmEROHTJbLm9zQw_height640.png",
+  "https://www.iamsecond.com/film/casey-beathard/": "https://www.iamsecond.com/wp-content/uploads/2024/05/ias_2182_CaseyBeathardWCF_Thumbnail-L-WEB-1024x600.jpg",
+  "https://www.iamsecond.com/film/chaz-smith/": "https://www.iamsecond.com/wp-content/uploads/2022/09/Chaz-Smith-L.jpg",
+  "https://www.iamsecond.com/film/christine-petric/": "https://www.iamsecond.com/wp-content/uploads/2022/09/Christine-Petric-L.jpg",
+  "https://www.iamsecond.com/film/annie-lobert/": "https://www.iamsecond.com/wp-content/uploads/2022/09/Annie-Lobert-L.jpg",
+  "https://www.iamsecond.com/film/danny-gokey/": "https://www.iamsecond.com/wp-content/uploads/2022/09/Danny-Gokey-L.jpg",
+  "https://www.iamsecond.com/film/bailey-maupin/": "https://www.iamsecond.com/wp-content/uploads/2024/02/ias_2210_BaileyMaupinWCF_Thumbnail-L-WEB-1024x600.jpg",
+  "https://www.iamsecond.com/film/tim-ross/": "https://www.iamsecond.com/wp-content/uploads/2022/09/Tim-Ross-L.jpg",
+  "https://www.iamsecond.com/film/tamara-jolee/": "https://www.iamsecond.com/wp-content/uploads/2022/09/Tamera-Jolee-L.jpg",
+  "https://www.iamsecond.com/film/bethany-hamilton/": "https://www.iamsecond.com/wp-content/uploads/2022/09/Bethany-Hamilton-L.jpg"
+};
 function renderStories(tag) {
   storyTag = tag;
   const match = storyTags.find(t => slug(t) === slug(tag || "all"));
@@ -1446,7 +1481,24 @@ function renderStories(tag) {
     body.append(el("span", "tag", story.tag), el("h4", "", story.title), el("p", "", story.description));
     if (story.contentNote) body.append(el("p", "", "Content note: " + story.contentNote));
     body.append(el("p", "by", story.source), watch);
-    card.appendChild(body);
+    const videoId = story.url.startsWith("https://www.youtube.com/") ? API.ytId(story.url) : null;
+    const imageUrl = videoId ? `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg` : publisherPreviews[story.url];
+    const preview = el("a", "thumb story-preview");
+    preview.href = watch.href;
+    preview.target = watch.target;
+    preview.rel = watch.rel;
+    preview.setAttribute("aria-label", "Watch: " + story.title);
+    if (imageUrl) {
+      const image = el("img");
+      image.alt = "";
+      image.loading = "lazy";
+      image.decoding = "async";
+      image.addEventListener("error", () => image.remove(), { once: true });
+      image.src = imageUrl;
+      preview.appendChild(image);
+    }
+    preview.insertAdjacentHTML("beforeend", '<svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>');
+    card.append(preview, body);
     list.appendChild(card);
   });
   if (!stories) {
